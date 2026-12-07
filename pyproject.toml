@@ -3,7 +3,7 @@ name = "course-creation-agent"
 version = "0.1.0"
 description = ""
 authors = [
-    {name = "Your Name", email = "your@email.com"},
+    {name = "Adiza Alhassan", email = "adizaalhassan300@gmail.com"},
 ]
 dependencies = [
     "google-adk>=1.27.4,<2.0.0",
