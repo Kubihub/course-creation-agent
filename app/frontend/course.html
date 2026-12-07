@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Course - AI Course Creator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:wght@300;400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="course-page">
+    <div class="course-container">
+        <header class="course-header">
+            <a href="/" class="back-link">← Create Another Course</a>
+            <div class="header-actions">
+                <button id="download-pdf" class="download-button" type="button" disabled>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                        <path d="M10.75 2.75a.75.75 0 00-1.5 0v8.614L6.295 8.235a.75.75 0 10-1.09 1.03l4.25 4.5a.75.75 0 001.09 0l4.25-4.5a.75.75 0 00-1.09-1.03l-2.955 3.129V2.75z" />
+                        <path d="M3.5 12.75a.75.75 0 00-1.5 0v2.5A2.75 2.75 0 004.75 18h10.5A2.75 2.75 0 0018 15.25v-2.5a.75.75 0 00-1.5 0v2.5c0 .69-.56 1.25-1.25 1.25H4.75c-.69 0-1.25-.56-1.25-1.25v-2.5z" />
+                    </svg>
+                    <span>Download as PDF</span>
+                </button>
+                <div class="logo">🎓 AI Course Creator</div>
+            </div>
+        </header>
+        <div class="course-layout">
+            <aside class="course-sidebar">
+                <div class="toc-title">Contents</div>
+                <nav>
+                    <ul id="toc-list" class="toc-list">
+                        <!-- TOC items will be injected here -->
+                    </ul>
+                </nav>
+            </aside>
+            <main class="course-main">
+                <article id="course-content" class="course-content">
+                    <div class="loading-course">Loading your course...</div>
+                </article>
+            </main>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <!-- PDF download: pdfmake builds the PDF in the browser, html-to-pdfmake converts the course HTML -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.10/pdfmake.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.10/vfs_fonts.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/html-to-pdfmake@2.5.13/browser.js"></script>
+    <script src="book.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const courseData = localStorage.getItem('currentCourse');
+            if (!courseData) {
+                window.location.href = '/';
+                return;
+            }
+            
+            const contentContainer = document.getElementById('course-content');
+            const tocList = document.getElementById('toc-list');
+            
+            // Render Markdown
+            contentContainer.innerHTML = marked.parse(courseData);
+            
+            // Generate TOC from h2 elements
+            const headings = contentContainer.querySelectorAll('h2');
+            if (headings.length === 0) {
+                document.querySelector('.course-sidebar').style.display = 'none';
+                document.querySelector('.course-layout').style.justifyContent = 'center';
+            } else {
+                headings.forEach((heading, index) => {
+                    const id = 'section-' + index;
+                    heading.id = id;
+                    
+                    const li = document.createElement('li');
+                    const a = document.createElement('a');
+                    a.href = '#' + id;
+                    a.textContent = heading.textContent;
+                    a.classList.add('toc-link');
+                    
+                    // Simple active state on click
+                    a.addEventListener('click', () => {
+                        document.querySelectorAll('.toc-link').forEach(l => l.classList.remove('active'));
+                        a.classList.add('active');
+                    });
+
+                    li.appendChild(a);
+                    tocList.appendChild(li);
+                });
+            }
+
+            // Download the course as a book-style PDF (see book.js)
+            const downloadButton = document.getElementById('download-pdf');
+            downloadButton.disabled = false;
+            downloadButton.addEventListener('click', () => {
+                try {
+                    downloadCourseBook(courseData, localStorage.getItem('currentTopic'));
+                } catch (error) {
+                    console.error('Error creating PDF:', error);
+                    alert('Sorry, the PDF could not be created. Check your internet connection and try again.');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
